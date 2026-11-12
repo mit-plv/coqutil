@@ -73,8 +73,8 @@ Section SepProperties.
   Context {key_eqb: key -> key -> bool} {key_eq_dec: EqDecider key_eqb}.
   Local Open Scope sep_scope.
 
-  Global Instance Proper_sep_iff1 : Proper (@iff1 map ==> iff1 ==> iff1) sep. firstorder idtac. Qed.
-  Global Instance Proper_sep_impl1 : Proper (@impl1 map ==> impl1 ==> impl1) sep. firstorder idtac. Qed.
+  Global Instance Proper_sep_iff1 : Proper (@iff1 map ==> iff1 ==> iff1) sep. Proof. firstorder idtac. Qed.
+  Global Instance Proper_sep_impl1 : Proper (@impl1 map ==> impl1 ==> impl1) sep. Proof. firstorder idtac. Qed.
 
   Ltac t :=
     repeat match goal with
@@ -179,8 +179,8 @@ Section SepProperties.
   Proof. exact (Proper_sep_iff1 _ _ (reflexivity _) _ _ H). Qed.
 
   (* More Conntectives *)
-  Global Instance Proper_emp_iff : Proper (iff ==> @iff1 map) emp. firstorder idtac. Qed.
-  Global Instance Proper_emp_impl : Proper (Basics.impl ==> @impl1 map) emp. firstorder idtac. Qed.
+  Global Instance Proper_emp_iff : Proper (iff ==> @iff1 map) emp. Proof. firstorder idtac. Qed.
+  Global Instance Proper_emp_impl : Proper (Basics.impl ==> @impl1 map) emp. Proof. firstorder idtac. Qed.
 
   (* sep and and *)
 
@@ -192,7 +192,7 @@ Section SepProperties.
   (* sep and emp *)
   Lemma sep_emp_emp P Q : @iff1 map (sep (emp P) (emp Q)) (emp (P /\ Q)).
   Proof. cbv [iff1 sep emp split]; t; pose putmany_empty_l; pose disjoint_empty_l; intuition eauto 20. Qed.
-  Lemma sep_comm_emp_r p Q : iff1 (p * emp Q) (emp Q * p). eapply sep_comm. Qed.
+  Lemma sep_comm_emp_r p Q : iff1 (p * emp Q) (emp Q * p). Proof. eapply sep_comm. Qed.
   Lemma sep_emp_2 p Q r : iff1 (p * (emp Q * r)) (emp Q * (p * r)).
   Proof. rewrite <-sep_assoc. rewrite (sep_comm p). rewrite sep_assoc. reflexivity. Qed.
   Lemma sep_emp_12 P Q r : iff1 (emp P * (emp Q * r)) (emp (P /\ Q) * r).
@@ -234,7 +234,7 @@ Section SepProperties.
     | cons x xs => sep x (seps' xs)
     | nil => emp True
     end.
-  Remark seps'_fold_right: seps' = List.fold_right sep (emp True). reflexivity. Qed.
+  Remark seps'_fold_right: seps' = List.fold_right sep (emp True). Proof. reflexivity. Qed.
   Lemma seps'_iff1_seps xs : iff1 (seps' xs) (seps xs).
   Proof.
     induction xs; [exact (reflexivity _)|].

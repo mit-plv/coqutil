@@ -40,6 +40,7 @@ Ltac2 Notation "rename" ids(list1(seq(ident, "into", ident), ",")) := Std.rename
 Ltac2 Notation "clearbody" ids(list1(ident)) := Std.clearbody ids.
 
 Goal True.
+Proof.
   epose proof (@eq_refl nat _).
   epose proof (plus_n_Sm _ 1) as P.
   Fail pose proof (@eq_refl nat _).
@@ -60,6 +61,7 @@ Ltac2 Notation "replace"
   replace0 old new cl tac.
 
 Goal forall (a b: nat), a + a = b -> b - (a + a) = 0.
+Proof.
   intros.
   replace (a + a) with b by (symmetry; exact H).
   replace (b - b) with 0.
@@ -75,10 +77,12 @@ Proof.
 Abort.
 
 Goal forall (a b c: nat), a = b /\ b = c.
+Proof.
   intros; split; rename a into aa, b into c, c into b.
 Abort.
 
 Goal forall b, let x := 1 in let y := b in x + y = 4 /\ x - y = 2.
+Proof.
   intros; split; clearbody x y.
 Abort.
 

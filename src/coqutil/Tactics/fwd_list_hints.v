@@ -16,7 +16,7 @@ Require Import coqutil.Tactics.autoforward.
      @List.skipn_app
      List.firstn_firstn
      @List.skipn_skipn
-     List.firstn_length
+     List.length_firstn
      List.app_nil_l
      List.app_nil_r
   : fwd_rewrites.

@@ -17,6 +17,7 @@ Ltac2 Notation "fail" fmt(format) := fail_with_fmt fmt.
 Ltac2 Notation "fail" := fail0 ().
 
 Goal forall (x: nat), True.
+Proof.
   intros.
   Fail (let r := (if true then gfail "nope" else constr:(1)) in pose $r).
   Fail fail "The problem is %t" constr:(x + x).

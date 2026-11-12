@@ -19,7 +19,7 @@ Ltac fwd_subst_default H :=
        the next hypothesis will be named `Hp4`, and later, the `Hp3: True` will be deleted,
        so there will be a gap in the naming (no `Hp3`, `Hp4` directly follows `Hp2`), which
        makes it more obvious while debugging that an equation was deleted *)
-    pose proof Coq.Init.Logic.I as H
+    pose proof Corelib.Init.Logic.I as H
   | _ => idtac
   end.
 
@@ -32,7 +32,7 @@ Ltac fwd_subst_maybe_slightly_faster H :=
        the next hypothesis will be named `Hp4`, and later, the `Hp3: True` will be deleted,
        so there will be a gap in the naming (no `Hp3`, `Hp4` directly follows `Hp2`), which
        makes it more obvious while debugging that an equation was deleted by `subst` *)
-    pose proof Coq.Init.Logic.I as H
+    pose proof Corelib.Init.Logic.I as H
   | _ => idtac
   end.
 

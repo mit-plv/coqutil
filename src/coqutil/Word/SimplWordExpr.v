@@ -70,7 +70,7 @@ Ltac simpl_word_exprs_getEq t :=
      Nat2Z.inj_succ
      Nat2Z.inj_add
      Nat2Z.inj_mul
-     List.app_length
+     List.length_app
   : rew_simpl_Z_nat.
 
 #[global] Hint Unfold
@@ -83,7 +83,7 @@ Ltac simpl_Z_nat_getEq t :=
   | context[ Z.of_nat (S ?n) ] => constr:(Nat2Z.inj_succ n)
   | context[ Z.of_nat (?n + ?m) ] => constr:(Nat2Z.inj_add n m)
   | context[ Z.of_nat (?n * ?m) ] => constr:(Nat2Z.inj_mul n m)
-  | context[ length (?l1 ++ ?l2) ] => constr:(List.app_length l1 l2)
+  | context[ length (?l1 ++ ?l2) ] => constr:(List.length_app l1 l2)
   (* only assumption: 0 <= a *)
   | context[ Z.of_nat (Z.to_nat ?a) ] => constr:(Z2Nat.id a)
   end.

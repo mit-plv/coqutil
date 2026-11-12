@@ -43,7 +43,7 @@ Ltac intro_as_string s := ident_of_constr_string_cps s ltac:(fun i => intro i).
 
 Local Open Scope string_scope.
 Local Set Default Proof Mode "Classic".
-Import Coq.Strings.String Coq.Strings.Ascii. Local Open Scope string_scope.
+Import Stdlib.Strings.String Stdlib.Strings.Ascii. Local Open Scope string_scope.
 Goal forall x:nat, True.
 Proof.
   let s := constr:("ab_cdef_gh") in

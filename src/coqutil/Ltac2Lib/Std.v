@@ -31,6 +31,7 @@ Ltac2 backtrackable_eval_unfold(u: (reference * occurrences) list)(t: constr): c
 Axiom notUnfoldable: nat.
 
 Goal True.
+Proof.
   Fail let g := Control.goal () in
   try (let g' := Std.eval_unfold [(reference:(notUnfoldable),
                                    Std.AllOccurrences)] g in pose $g').

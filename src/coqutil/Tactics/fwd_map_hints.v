@@ -27,6 +27,6 @@ Require Import coqutil.Tactics.autoforward.
 
 (* replace useless hypothesis by True, which will then be cleared by fwd *)
 #[export] Hint Extern 1 (autoforward (map.forall_keys _ map.empty) _)
-  => refine (fun _ => Coq.Init.Logic.I) : typeclass_instances.
+  => refine (fun _ => Corelib.Init.Logic.I) : typeclass_instances.
 #[export] Hint Extern 1 (autoforward (map.forall_values _ map.empty) _)
-  => refine (fun _ => Coq.Init.Logic.I) : typeclass_instances.
+  => refine (fun _ => Corelib.Init.Logic.I) : typeclass_instances.

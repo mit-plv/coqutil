@@ -404,7 +404,7 @@ Section WithNonmaximallyInsertedA. Local Set Default Proof Using "All".
       pose proof proj1 (nth_error_Some (map f l) i) as HX.
       destruct (nth_error (map f l) i); try discriminate.
       specialize (HX ltac:(discriminate)).
-      rewrite map_length in HX. lia. }
+      rewrite length_map in HX. lia. }
   Qed.
 
   Lemma nth_error_ext_samelength (xs ys : list A)
@@ -445,14 +445,14 @@ Section WithNonmaximallyInsertedA. Local Set Default Proof Using "All".
   Proof.
     intros.
     eapply @nth_inj with (d := d); intros.
-    - rewrite map_length, seq_length; reflexivity.
-    - rewrite app_length, firstn_length, repeat_length, skipn_length; lia.
+    - rewrite length_map, length_seq; reflexivity.
+    - rewrite length_app, length_firstn, repeat_length, length_skipn; lia.
     - destruct (Nat.lt_ge_cases i (length (firstn len (skipn start l))));
         [rewrite app_nth1 by lia | rewrite app_nth2 by lia].
       all: rewrite <- nth_nth_nth_map with (dn := length l) by lia.
       all: rewrite seq_nth by lia.
       + rewrite nth_firstn, (proj2 (Nat.ltb_lt _ _)) by lia. rewrite nth_skipn. f_equal; lia.
-      + rewrite firstn_length, skipn_length in *.
+      + rewrite length_firstn, length_skipn in *.
         rewrite nth_overflow, nth_repeat_lt by lia.
         reflexivity.
   Qed.
@@ -1029,8 +1029,8 @@ Lemma enumerate_app {A} (l l': list A) start :
     enumerate start l ++ enumerate (start + length l) l'.
 Proof.
   unfold enumerate.
-  rewrite app_length, seq_app, combine_app;
-    eauto using seq_length.
+  rewrite length_app, seq_app, combine_app;
+    eauto using length_seq.
 Qed.
 
 (** ** concat **)
@@ -1041,7 +1041,7 @@ Lemma length_flat_map: forall [A B: Type] (f: A -> list B) n (l: list A),
 Proof.
   induction l; intros.
   - simpl. lia.
-  - simpl. rewrite app_length. rewrite H. rewrite IHl; assumption || lia.
+  - simpl. rewrite length_app. rewrite H. rewrite IHl; assumption || lia.
 Qed.
 
 Lemma flat_map_const_length[A B: Type]: forall (f: A -> list B) (n: nat) (l: list A),
@@ -1050,7 +1050,7 @@ Lemma flat_map_const_length[A B: Type]: forall (f: A -> list B) (n: nat) (l: lis
 Proof.
   intros. induction l.
   - simpl. lia.
-  - simpl. rewrite app_length. rewrite IHl. rewrite H. lia.
+  - simpl. rewrite length_app. rewrite IHl. rewrite H. lia.
 Qed.
 
 Lemma firstn_skipn_nth: forall (T: Type) (i: nat) (L: list T) (d: T),
@@ -1197,7 +1197,7 @@ Lemma upds_length: forall E i (l xs: list E),
     length (upds l i xs) = length l.
 Proof.
   intros; unfold upds.
-  rewrite ?app_length, ?firstn_length, skipn_length.
+  rewrite ?length_app, ?length_firstn, length_skipn.
   lia.
 Qed.
 
@@ -1231,17 +1231,17 @@ Proof.
   f_equal.
   { symmetry.
     apply firstn_all2.
-    rewrite ?firstn_length; lia. }
+    rewrite ?length_firstn; lia. }
   rewrite (proj1 (length_zero_iff_nil (firstn _ (skipn _ _)))), app_nil_l.
-  2:{ rewrite ?firstn_length, skipn_length; lia. }
+  2:{ rewrite ?length_firstn, length_skipn; lia. }
   f_equal.
-  { rewrite ?app_length, ?firstn_length, ?skipn_length.
+  { rewrite ?length_app, ?length_firstn, ?length_skipn.
     f_equal; lia. }
   rewrite ?(proj1 (length_zero_iff_nil (skipn _ (firstn _ _)))), ?app_nil_l.
-  2, 3: rewrite ?skipn_length, ?firstn_length; lia.
-  rewrite skipn_skipn, ?firstn_length, app_length.
+  2, 3: rewrite ?length_skipn, ?length_firstn; lia.
+  rewrite skipn_skipn, ?length_firstn, length_app.
   match goal with
-  | |- skipn ?n _ = skipn ?m _ => rewrite <-(skipn_length_firstn n), <-(skipn_length_firstn m), ?firstn_length
+  | |- skipn ?n _ = skipn ?m _ => rewrite <-(skipn_length_firstn n), <-(skipn_length_firstn m), ?length_firstn
   end.
   f_equal; lia.
 Qed.
@@ -1259,7 +1259,7 @@ Lemma upds_app1: forall E i l1 l2 (xs :list E),
 Proof.
   intros.
   unfold upds.
-  rewrite firstn_app, skipn_app, app_length.
+  rewrite firstn_app, skipn_app, length_app.
   replace (i - length l1) with 0 by lia.
   replace (length xs + i - length l1) with 0 by lia.
   rewrite firstn_O, skipn_O, app_nil_r, ?(firstn_all2 xs), <-?app_assoc by lia.
@@ -1272,9 +1272,9 @@ Lemma upds_app12: forall E i l1 l2 (xs :list E),
 Proof.
   intros.
   unfold upds.
-  rewrite ?firstn_app, ?skipn_app, PeanoNat.Nat.sub_0_r, firstn_O, app_nil_l, app_length.
+  rewrite ?firstn_app, ?skipn_app, PeanoNat.Nat.sub_0_r, firstn_O, app_nil_l, length_app.
   replace (i - length l1) with 0 by lia.
-  rewrite firstn_O, skipn_length, PeanoNat.Nat.add_0_r, skipn_all2, ?app_nil_l, ?app_nil_r by lia.
+  rewrite firstn_O, length_skipn, PeanoNat.Nat.add_0_r, skipn_all2, ?app_nil_l, ?app_nil_r by lia.
   rewrite <-(firstn_skipn (length l1 - i)(firstn (length l1 + length l2 - i) xs)) at 1.
   rewrite <-?app_assoc, firstn_firstn, min_l, firstn_skipn_comm by lia.
   f_equal; f_equal; f_equal; f_equal.
@@ -1287,7 +1287,7 @@ Lemma upds_app2: forall E i l1 l2 (xs :list E),
 Proof.
   intros.
   unfold upds.
-  rewrite firstn_app, skipn_app, app_length, firstn_all2, skipn_all2, app_nil_l, <-?app_assoc by lia.
+  rewrite firstn_app, skipn_app, length_app, firstn_all2, skipn_all2, app_nil_l, <-?app_assoc by lia.
   f_equal; f_equal; f_equal; f_equal; lia.
 Qed.
 
@@ -1298,8 +1298,8 @@ Proof.
   intros.
   destruct (PeanoNat.Nat.leb_spec j (length l)).
   { unfold upds.
-    rewrite ?firstn_app, ?firstn_firstn, (min_r j), (min_l i), ?skipn_app, ?firstn_length,
-    skipn_skipn, firstn_skipn_comm, ?app_length, ?firstn_length, ?skipn_length, <-?app_assoc by lia.
+    rewrite ?firstn_app, ?firstn_firstn, (min_r j), (min_l i), ?skipn_app, ?length_firstn,
+    skipn_skipn, firstn_skipn_comm, ?length_app, ?length_firstn, ?length_skipn, <-?app_assoc by lia.
     f_equal.
     rewrite (min_l i), min_l, min_r, (min_l j), min_l by lia.
     replace (i - j) with 0 by lia.
@@ -1312,7 +1312,7 @@ Proof.
     { rewrite <-skipn_O at 1.
       f_equal; [lia|f_equal].
       lia. }
-    rewrite 2skipn_all2 by (rewrite firstn_length; lia).
+    rewrite 2skipn_all2 by (rewrite length_firstn; lia).
     simpl.
     rewrite skipn_skipn.
     f_equal.
@@ -1386,7 +1386,7 @@ Proof.
   subst i.
   rewrite upd_firstn_skipn, firstn_app, firstn_all, PeanoNat.Nat.sub_diag, firstn_O, skipn_app, skipn_all2, skipn_skipn, app_nil_r, app_nil_l, ?app_assoc.
   2:{ lia. }
-  2:{ rewrite app_length, skipn_length; lia. }
+  2:{ rewrite length_app, length_skipn; lia. }
   repeat f_equal.
   lia.
 Qed.
@@ -1418,12 +1418,12 @@ Section MoreUpdLemmas.
   Proof.
     intros. unfold List.upd, List.upds.
     rewrite List.app_nth2. 2: {
-      rewrite List.firstn_length. lia.
+      rewrite List.length_firstn. lia.
     }
     rewrite List.app_nth1. 2: {
-      rewrite ?List.firstn_length. cbn [List.length]. lia.
+      rewrite ?List.length_firstn. cbn [List.length]. lia.
     }
-    rewrite List.firstn_length.
+    rewrite List.length_firstn.
     replace (n - Init.Nat.min n (Datatypes.length l))%nat with 0%nat by lia.
     replace (Datatypes.length l - n)%nat with (S (pred (Datatypes.length l - n))) by lia.
     reflexivity.
@@ -1446,17 +1446,17 @@ Section MoreUpdLemmas.
     unfold List.upd, List.upds.
     assert (n1 < n2 \/ n2 < n1)%nat as B by lia. destruct B as [B | B].
     - rewrite List.app_nth1. 2: {
-        rewrite List.firstn_length. lia.
+        rewrite List.length_firstn. lia.
       }
       rewrite nth_firstn, (proj2 (Nat.ltb_lt _ _)) by assumption. reflexivity.
     - rewrite List.app_nth2. 2: {
-        rewrite ?List.firstn_length. lia.
+        rewrite ?List.length_firstn. lia.
       }
-      rewrite List.firstn_length.
+      rewrite List.length_firstn.
       rewrite List.app_nth2. 2: {
-        rewrite ?List.firstn_length. cbn. lia.
+        rewrite ?List.length_firstn. cbn. lia.
       }
-      rewrite List.firstn_length. cbn [List.length].
+      rewrite List.length_firstn. cbn [List.length].
       rewrite nth_skipn.
       f_equal.
       lia.
@@ -1491,15 +1491,15 @@ Section MoreUpdLemmas.
   Proof.
     unfold List.upd, List.upds. intros.
     rewrite nth_error_app2. 2: {
-      rewrite List.firstn_length. Lia.lia.
+      rewrite List.length_firstn. Lia.lia.
     }
     rewrite nth_error_app1. 2: {
-      rewrite ?List.firstn_length. cbn. Lia.lia.
+      rewrite ?List.length_firstn. cbn. Lia.lia.
     }
     rewrite List.firstn_all2. 2: {
       cbn. Lia.lia.
     }
-    rewrite List.firstn_length.
+    rewrite List.length_firstn.
     replace (i - Init.Nat.min i (Datatypes.length l))%nat with 0%nat by Lia.lia.
     reflexivity.
   Qed.
@@ -1514,7 +1514,7 @@ Section MoreUpdLemmas.
 End MoreUpdLemmas.
 
 Section WithZ. Local Set Default Proof Using "All".
-  Import Coq.ZArith.BinInt.
+  Import Stdlib.ZArith.BinInt.
   Local Open Scope Z_scope.
   Lemma splitZ_spec [A] (xsys : list A) i (H : 0 <= i < Z.of_nat (length xsys)) :
     let xs := firstn (Z.to_nat i) xsys in
@@ -1696,7 +1696,7 @@ Section Chunk. Local Set Default Proof Using "All".
       rewrite app_nil_r; trivial. }
     destruct_one_match.
     { rewrite IHbs; rewrite <-app_assoc; trivial; Lia.lia. }
-    destruct bs; rewrite ?app_length in *; cbn [length] in *; trivial; Lia.lia.
+    destruct bs; rewrite ?length_app in *; cbn [length] in *; trivial; Lia.lia.
   Qed.
 
   Lemma chunk'_app_chunk ys : forall y bs xs, length (xs++y::ys) = k ->
@@ -1704,11 +1704,11 @@ Section Chunk. Local Set Default Proof Using "All".
   Proof.
     induction ys; cbn [chunk']; intros.
     { destruct_one_match; trivial; Lia.lia. }
-    rewrite ?app_length, ?length_cons, ?length_nil.
-    rewrite ?app_length, ?length_cons, ?length_nil in H.
+    rewrite ?length_app, ?length_cons, ?length_nil.
+    rewrite ?length_app, ?length_cons, ?length_nil in H.
     destruct_one_match; try Lia.lia.
     rewrite <-app_comm_cons, IHys, <-?app_assoc
-       by (rewrite ?app_length, ?length_cons, ?length_nil; Lia.lia); trivial.
+       by (rewrite ?length_app, ?length_cons, ?length_nil; Lia.lia); trivial.
   Qed.
 
   Definition chunk_nil : chunk [] = [] := eq_refl.
@@ -1767,7 +1767,7 @@ Section Chunk. Local Set Default Proof Using "All".
     pose proof skipn_chunk (div_up (length bs) k) bs.
     rewrite (@skipn_all2 _ _ bs) in H by (eapply div_up_range; trivial).
     eapply (f_equal (@length (list A))) in H.
-    cbn in H; rewrite skipn_length in H; rename H into Hle.
+    cbn in H; rewrite length_skipn in H; rename H into Hle.
 
     pose proof proj1 (nth_error_Some (chunk bs) (pred (div_up (length bs) k))).
     destruct bs as [|b bs']; [rewrite div_up_0_l; trivial|set(b::bs') as bs in *].
@@ -1780,12 +1780,12 @@ Section Chunk. Local Set Default Proof Using "All".
   Proof.
     pose proof div_up_range (length bs) k Hk.
     eapply nth_error_ext_samelength;
-      repeat rewrite ?firstn_length, ?length_chunk in *.
+      repeat rewrite ?length_firstn, ?length_chunk in *.
     { repeat eapply Nat.min_case_strong; intros;
         rewrite ?div_up_exact by trivial; try Lia.nia. }
     intros i Hi.
     rewrite nth_error_firstn, (proj2 (Nat.ltb_lt _ _)), nth_error_chunk by Lia.lia.
-    rewrite nth_error_chunk; cycle 1; rewrite ?firstn_length.
+    rewrite nth_error_chunk; cycle 1; rewrite ?length_firstn.
     { eapply Nat.min_case_strong; intros; rewrite ?div_up_exact; Lia.lia. }
     rewrite skipn_firstn_comm, firstn_firstn; f_equal; f_equal; Lia.nia.
   Qed.
@@ -1812,11 +1812,11 @@ Section Chunk. Local Set Default Proof Using "All".
     - destruct (_ <? _)%nat eqn:Hlt.
       + rewrite Nat.ltb_lt in Hlt.
         eapply IHl; try lia; [].
-        rewrite app_length; cbn [List.length].
+        rewrite length_app; cbn [List.length].
         replace (ll mod k)%nat; f_equal; lia.
       + rewrite Nat.ltb_ge in Hlt.
         apply Forall_cons;
-          rewrite app_length in *; cbn [List.length] in *;
+          rewrite length_app in *; cbn [List.length] in *;
             replace (S (length l + length acc)) with (length l + k)%nat in * by lia.
         * left; lia.
         * apply IHl; simpl; try lia.
@@ -1833,7 +1833,7 @@ Section Chunk. Local Set Default Proof Using "All".
     - destruct acc; eauto; [].
       apply Forall_cons; simpl; eauto || lia.
     - destruct (_ <? _)%nat; eauto; [].
-      apply Forall_cons; rewrite ?app_length; cbn [length];
+      apply Forall_cons; rewrite ?length_app; cbn [length];
         eauto || lia.
   Qed.
 
@@ -1859,7 +1859,7 @@ Section Chunk. Local Set Default Proof Using "All".
     (length l mod k)%nat = 0%nat ->
     length (chunk (l ++ l')) = length (chunk l ++ chunk l').
   Proof.
-    intros; repeat rewrite ?app_length, ?length_chunk by assumption.
+    intros; repeat rewrite ?length_app, ?length_chunk by assumption.
     rewrite div_up_add_mod by assumption; reflexivity.
   Qed.
 
@@ -1876,10 +1876,10 @@ Section Chunk. Local Set Default Proof Using "All".
       assert (idx < length (chunk l) \/ length (chunk l) <= idx)%nat as [Hlt | Hge] by lia;
         [ rewrite nth_error_app1 | rewrite nth_error_app2 ]; try eassumption.
       all: rewrite !nth_error_chunk.
-      all: repeat rewrite ?length_chunk, ?app_length, ?div_up_add_mod in Hlt by assumption.
-      all: repeat rewrite ?length_chunk, ?app_length, ?div_up_add_mod in Hidx by assumption.
-      all: repeat rewrite ?length_chunk, ?app_length, ?div_up_add_mod in Hge by assumption.
-      all: rewrite ?length_chunk, ?app_length, ?div_up_add_mod by assumption.
+      all: repeat rewrite ?length_chunk, ?length_app, ?div_up_add_mod in Hlt by assumption.
+      all: repeat rewrite ?length_chunk, ?length_app, ?div_up_add_mod in Hidx by assumption.
+      all: repeat rewrite ?length_chunk, ?length_app, ?div_up_add_mod in Hge by assumption.
+      all: rewrite ?length_chunk, ?length_app, ?div_up_add_mod by assumption.
       all: try lia.
       all: pose proof Nat.div_up_range (length l) k ltac:(lia).
       + pose proof div_up_exact_mod (length l) k ltac:(lia) ltac:(lia).
@@ -1893,6 +1893,7 @@ Section Chunk. Local Set Default Proof Using "All".
 End Chunk.
 
 Goal False.
+Proof.
   assert (chunk 4 (@nil nat) = []) by exact eq_refl.
   assert (chunk 4 (seq 0 8) = [0;1;2;3]::[4;5;6;7]::nil) by exact eq_refl.
   assert (chunk 4 (seq 0 7) = [0;1;2;3]::[4;5;6]::nil) by exact eq_refl.
@@ -1906,7 +1907,7 @@ Abort.
 Lemma length_concat_same_length [A] k (xs : list (list A))
   (H : Forall (fun x => length x = k) xs)
   : length (concat xs) = length xs * k.
-Proof. induction H; cbn; rewrite ?app_length; Lia.lia. Qed.
+Proof. induction H; cbn; rewrite ?length_app; Lia.lia. Qed.
 
 
 (** ** Forall **)

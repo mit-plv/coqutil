@@ -35,6 +35,7 @@ Ltac reverse_arg_arrows n t :=
   reverse_arg_arrows_rec n t r.
 
 Goal forall (T1 T2 T3 mem: Type), True.
+Proof.
   intros.
   let t := constr:(T1 -> T2 -> T3 -> mem -> Prop) in
   let r := reverse_arg_arrows 3 t in
@@ -66,6 +67,7 @@ Ltac doN n tac :=
 
 Goal forall (T1 T2 T3 mem: Type) (x: T1) (y: T2) (z: T3)
             (f: T1 -> T2 -> T3 -> mem -> Prop), True.
+Proof.
   intros.
   unshelve epose (_: forall (z: T3), T2 -> T1 -> mem -> Prop) as rev. {
     doN 3 ltac:(fun _ => name_preserving_intro).
@@ -74,6 +76,7 @@ Goal forall (T1 T2 T3 mem: Type) (x: T1) (y: T2) (z: T3)
 Abort.
 
 Goal forall (T1 T2 T3 mem: Type) (f: T1 -> T2 -> T3 -> mem -> Prop), True.
+Proof.
   intros.
   unshelve epose (_: T3 -> T2 -> T1 -> mem -> Prop) as rev. {
     doN 3 ltac:(fun _ => name_preserving_intro).
@@ -89,6 +92,7 @@ Ltac reverse_fun_args n f :=
   res.
 
 Goal forall (T1 T2 T3 mem: Type) (f: T1 -> T2 -> T3 -> mem -> Prop), True.
+Proof.
   intros.
   (* automatic x names: *)
   let f' := reverse_fun_args 3 f in pose f'.
@@ -118,6 +122,7 @@ Ltac pattern_in_term e p :=
   end.
 
 Goal forall (a b c d: nat), True.
+Proof.
   intros.
   let r := pattern_in_term (a + (b + c) = d) d in pose r. (* reused name d *)
   let r := pattern_in_term (a + (b + c) = d) (b + c) in pose r. (* automatic name n *)
@@ -164,6 +169,7 @@ Ltac apply_lambda_to_destructed_tuple tupName lam :=
   end.
 
 Goal forall (mem: Type) (p: nat * nat * nat * nat), True.
+Proof.
   intros.
   let r := apply_lambda_to_destructed_tuple p
              (fun (a b c d: nat) (m: mem) => a + b + c = d /\ m = m) in

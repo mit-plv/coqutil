@@ -1,7 +1,8 @@
 From Coq Require Import ZArith.
 Require Import Coq.ZArith.Znumtheory.
 Require Import Coq.micromega.Lia.
-Require Import coqutil.Z.Lia Btauto.
+Require Import coqutil.Z.Lia.
+From Stdlib Require Import Btauto.
 Require Import coqutil.Z.ZLib.
 Require Coq.setoid_ring.Ring_theory.
 From Stdlib Require Import Zmod Zmod.Bits.
@@ -299,6 +300,7 @@ Section RingDemoAndTest. Local Set Default Proof Using "All".
   (* These test cases show that the above extra options for "Add Ring" are indeed needed:
      Remove any of them and something below will break. *)
   Goal False.
+  Proof.
     assert (forall (w1 w2: word), Zmod.add w1 w2 = Zmod.add w2 w1) as A.
     { intros. ring. } clear A.
 
@@ -323,6 +325,7 @@ Section RingDemoAndTest. Local Set Default Proof Using "All".
      why ring_morph uses Z.eqb too; otherwise ring_simplify would produce
      "add x (mul (of_Z (-1)) y)" instead of "sub x y". *)
   Goal False.
+  Proof.
     assert (forall (w1 w2 w3: word),
                Zmod.sub (Zmod.add w1 w2) (Zmod.add w2 w3) = Zmod.sub w1 w3) as A.
     { intros. ring_simplify (Zmod.sub (Zmod.add w1 w2) (Zmod.add w2 w3)). reflexivity. } clear A.

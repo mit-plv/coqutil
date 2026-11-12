@@ -6,7 +6,7 @@ Require Import Coq.Lists.List. Import ListNotations.
 
 (*Local Set Ltac Profiling.*)
 
-Section TestGoals. Local Set Default Proof Using "All".
+Section Tests. Local Set Default Proof Using "All".
   Context {K V: Type}.
   Context {locals: map.map K V}.
   Context {mapspecs: map.ok locals}.
@@ -34,7 +34,7 @@ Section TestGoals. Local Set Default Proof Using "All".
 
   (** *** Part 1: Lemmas which hold *)
 
-  Goal False. idtac "Part 1a: Small goals (originally took <5s each)". Abort.
+  Goal False. Proof. idtac "Part 1a: Small goals (originally took <5s each)". Abort.
 
   Lemma flattenExpr_correct_aux_lemma1:
     forall (resVar : K) (initialH initialL : locals) (fvngs1 : K -> Prop) (v0 : V),
@@ -165,7 +165,7 @@ Section TestGoals. Local Set Default Proof Using "All".
   Qed.
 
 
-  Goal False. idtac "Part 1b: Medium goals (originally took >5s each)". Abort.
+  Goal False. Proof. idtac "Part 1b: Medium goals (originally took >5s each)". Abort.
 
   Lemma flattenStmt_correct_aux_lemma1:
     forall (lhs : K) (initialH initialL : locals) (fvngs emv : K -> Prop)
@@ -297,7 +297,7 @@ Section TestGoals. Local Set Default Proof Using "All".
     Time map_solver mapspecs.
   Qed.
 
-  Goal False. idtac "Part 1c: Large goals (originally took >50s each)". Abort.
+  Goal False. Proof. idtac "Part 1c: Large goals (originally took >50s each)". Abort.
 
   Lemma flattenStmt_correct_aux_lemma6:
     forall (initialH initialL : locals) (fvngs emv : K -> Prop) (av vv : V)
@@ -318,6 +318,6 @@ Section TestGoals. Local Set Default Proof Using "All".
     Time map_solver mapspecs.
   Qed.
 
-End TestGoals.
+End Tests.
 
 (*Goal True. idtac "End of TestGoals.v". Abort.*)

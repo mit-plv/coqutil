@@ -5,8 +5,8 @@ Require Import coqutil.Decidable.
 Require Import coqutil.Datatypes.PrimitivePair coqutil.Datatypes.HList coqutil.Datatypes.List.
 Require Import coqutil.Map.Interface coqutil.Map.Properties.
 Require Import coqutil.Tactics.Tactics coqutil.Datatypes.Option.
-From Stdlib Require Import Zmod Zmod.Bits.
-Require Import BinIntDef coqutil.Word.LittleEndianList.
+From Stdlib Require Import Zmod Zmod.Bits BinIntDef.
+Require Import coqutil.Word.LittleEndianList.
 Require Import coqutil.Byte.
 Require Import coqutil.Map.OfListWord.
 
@@ -45,17 +45,17 @@ Section Memory.
   Definition store_Z (m : mem) (a : word) n (v : Z) : option mem :=
     store_bytes m a (LittleEndianList.le_split n v).
 
-  Local Notation "a [ i ]" := (List.nth_error a i) (at level 9, format "a [ i ]").
+  Local Notation "a [ i ]" := (List.nth_error a i) (at level 1, format "a [ i ]").
 
   Lemma length_footprint a n : length (footprint a n) = n.
-  Proof. cbv [footprint]. rewrite List.map_length, List.seq_length; trivial. Qed.
+  Proof. cbv [footprint]. rewrite List.length_map, List.length_seq; trivial. Qed.
 
   Lemma nth_error_footprint_inbounds a n i (H : lt i n)
     : (footprint a n)[i] = Some (Zmod.add a (bits.of_Z width (Z.of_nat i))).
   Proof.
     cbv [footprint].
     erewrite List.map_nth_error; trivial.
-    rewrite List.nth_error_nth' with (d:=O); rewrite ?List.seq_length; trivial; [].
+    rewrite List.nth_error_nth' with (d:=O); rewrite ?List.length_seq; trivial; [].
     rewrite List.seq_nth; trivial.
   Qed.
 
@@ -64,7 +64,7 @@ Section Memory.
   Proof.
     eapply length_option_all in H.
     pose proof length_footprint a n.
-    pose proof List.map_length (map.get m) (footprint a n).
+    pose proof List.length_map (map.get m) (footprint a n).
     congruence.
   Qed.
 
@@ -73,7 +73,7 @@ Section Memory.
   Proof.
     cbv [load_bytes] in *.
     epose proof @nth_error_option_all _ _ _ _ H as Hii.
-    rewrite List.map_length, length_footprint in Hii.
+    rewrite List.length_map, length_footprint in Hii.
     case (Hii Hi) as (b&Hbl&Hbr); clear Hii; rewrite Hbr; clear Hbr.
     erewrite List.map_nth_error in Hbl by eauto using nth_error_footprint_inbounds.
     injection Hbl; congruence.

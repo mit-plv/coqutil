@@ -14,20 +14,24 @@ Section tests.
 
     (* cancel removes syntactically equal clauses. *)
     Goal (Lift1Prop.iff1 (p * r) (p * q)).
+    Proof.
         cancel. cbv [seps].
         assert_goal_is (Lift1Prop.iff1 r q).
     Abort.
     Goal (Lift1Prop.impl1 (p * r) (p * q)).
+    Proof.
         cancel. cbv [seps].
         assert_goal_is (Lift1Prop.impl1 r q).
     Abort.
 
     (* cancel removes emp True clauses. *)
     Goal (Lift1Prop.iff1 (p * emp True) (emp True * q)).
+    Proof.
         cancel. cbv [seps].
         assert_goal_is (Lift1Prop.iff1 p q).
     Abort.
     Goal (Lift1Prop.impl1 (p) (emp True * q)).
+    Proof.
         cancel. cbv [seps].
         assert_goal_is (Lift1Prop.impl1 p q).
     Abort.

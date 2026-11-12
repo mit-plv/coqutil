@@ -1,5 +1,5 @@
 From coqutil Require Import Tactics.case_match Datatypes.Bool Decidable Datatypes.String.
-Require Import Uint63.
+From Stdlib Require Import Uint63.
 (*
   A typeclass for boolean equality
  *)
@@ -79,7 +79,7 @@ Arguments eqb_spec {A}%_type_scope {Impl Pf} a b.
 Proof.
   intros a b.
   unfold eqb, bool_eqb.
-  destruct (Coq.Bool.Bool.eqb_spec a b); eauto.
+  destruct (Stdlib.Bool.Bool.eqb_spec a b); eauto.
 Qed.
 
 
