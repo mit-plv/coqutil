@@ -1,7 +1,7 @@
 From Ltac2 Require Import Ltac2.
-Local Set Default Proof Mode Classic.
+Local Set Default Proof Mode "Classic".
 
-Local Ltac unify := ltac2:( x y |-
+Local Ltac _unify := ltac2:( x y |-
   Unification.unify
     TransparentState.empty
     (Option.get (Ltac1.to_constr x))
@@ -9,8 +9,8 @@ Local Ltac unify := ltac2:( x y |-
 
 Ltac _syntactic_unify x y :=
   match constr:(Set) with
-  | _ => is_evar x; unify x y
-  | _ => is_evar y; unify x y
+  | _ => is_evar x; _unify x y
+  | _ => is_evar y; _unify x y
   | _ => lazymatch x with
          | ?f ?a => lazymatch y with ?g ?b => _syntactic_unify f g; _syntactic_unify a b end
          | (fun (a:?Ta) => ?f a)
@@ -26,15 +26,15 @@ Ltac _syntactic_unify x y :=
             constr_eq x y succeeds very fast, but unify x y is very slow,
             so don't call unify in this case *)
          | _ => first [ constr_eq x y
-                      | first [has_evar x | has_evar y]; unify x y; constr_eq x y ]
+                      | first [has_evar x | has_evar y]; _unify x y; constr_eq x y ]
          end
   end.
 Tactic Notation "syntactic_unify" open_constr(x) open_constr(y) :=  _syntactic_unify x y.
 
 Ltac _syntactic_unify_deltavar x y :=
   match constr:(Set) with
-  | _ => is_evar x; unify x y
-  | _ => is_evar y; unify x y
+  | _ => is_evar x; _unify x y
+  | _ => is_evar y; _unify x y
   | _ => is_var x; let x := eval cbv delta [x] in x in _syntactic_unify_deltavar x y
   | _ => is_var y; let y := eval cbv delta [y] in y in _syntactic_unify_deltavar x y
   | _ => lazymatch x with
@@ -52,7 +52,7 @@ Ltac _syntactic_unify_deltavar x y :=
             constr_eq x y succeeds very fast, but unify x y is very slow,
             so don't call unify in this case *)
          | _ => first [ constr_eq x y
-                      | first [has_evar x | has_evar y]; unify x y; constr_eq x y ]
+                      | first [has_evar x | has_evar y]; _unify x y; constr_eq x y ]
          end
   end.
 Tactic Notation "syntactic_unify_deltavar" open_constr(x) open_constr(y) :=  _syntactic_unify_deltavar x y.

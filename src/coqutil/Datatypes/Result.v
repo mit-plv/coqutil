@@ -1,7 +1,7 @@
 Require Import Coq.Strings.String.
 Require Import Coq.Lists.List.
 (* Almost everyone importing this file will need strings in their error messages *)
-Export Coq.Strings.String.StringSyntax.
+Export Stdlib.Strings.String.StringSyntax.
 Require Import coqutil.Datatypes.dlist.
 
 Inductive result{A: Type}: Type :=

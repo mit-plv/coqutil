@@ -85,7 +85,7 @@ Proof.
   eexists.
 
   rewr (fun t => match t with
-  | context[length (?x ++ ?y)] => constr:(app_length x y)
+  | context[length (?x ++ ?y)] => constr:(length_app x y)
   | context[(?n + 0)%nat] => constr:(PeanoNat.Nat.add_0_r n)
   end) in *.
 Abort.

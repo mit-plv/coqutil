@@ -2,7 +2,7 @@ Require Coq.Strings.String.
 Require Import Ltac2.Ltac2. Import Ltac2.Option Ltac2.Constr Ltac2.Constr.Unsafe.
 
 Module Import Private.
-  Import Coq.Lists.List Coq.Strings.Ascii BinNat.
+  Import Stdlib.Lists.List Stdlib.Strings.Ascii BinNat.
   Local Ltac2 rec list_constr_of_constr_list xs :=
     match! xs with cons ?x ?xs => x :: list_constr_of_constr_list xs | nil => [] end.
   Local Definition f : ltac:(do 256 refine (ascii->_); exact unit) := ltac:(intros;exact tt).
@@ -48,11 +48,12 @@ Ltac constr_string_of_ident ident := constr:(ltac:(constr_string_of_ident_cps id
 Ltac constr_string_of_var var := constr:(ltac:(constr_string_of_var_cps var ltac:(fun s => exact s))).
 Ltac constr_string_of_lambda lam := constr:(ltac:(constr_string_of_lambda_cps lam ltac:(fun s => exact s))).
 
-Import Coq.Strings.String.
+Import Stdlib.Strings.String.
 Local Open Scope string_scope.
 Local Set Default Proof Mode "Classic".
 Local Tactic Notation "pose_string" ident(x) := let s := constr_string_of_ident x in pose s.
 Goal forall my_var: nat, my_var = my_var.
+Proof.
   pose_string mystring.
   intros.
   match goal with

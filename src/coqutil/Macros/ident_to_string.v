@@ -9,6 +9,7 @@ Notation "ident_to_string! x" := (
 Require Import Coq.Strings.String. Local Open Scope string_scope.
 Local Notation "foo! x" := (ident_to_string! x) (x ident, only parsing, at level 10).
 Goal True.
+Proof.
   pose (ident_to_string! my_notation). lazymatch goal with x := "my_notation" |- _ => idtac end.
   pose (foo! another). lazymatch goal with x := "another" |- _ => idtac end.
   pose I as used.

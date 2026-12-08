@@ -76,7 +76,7 @@ Module map.
     Proof. eauto using get_of_func_In. Qed.
   End OfFunc.
 
-  Import Coq.Lists.List coqutil.Datatypes.List Interface.map.
+  Import Stdlib.Lists.List coqutil.Datatypes.List Interface.map.
   Section OfListNatAt. Local Set Default Proof Using "All".
     Context {value : Type} {map : map nat value} {ok : map.ok map}.
     Definition of_list_nat (xs : list value) : map :=

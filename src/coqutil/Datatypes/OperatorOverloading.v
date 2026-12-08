@@ -6,6 +6,7 @@ Existing Class SuchThat.
 Notation "'annotate!' x T" := (match x return T with b => b end)
   (at level 10, x at level 0, T at level 0, only parsing).
 
+#[warnings="-level-0-notation-not-closed"]
 Notation "'infer!' P" :=
   (match _ as ResType return ResType with
    | ResType =>
@@ -62,16 +63,19 @@ Notation "a =? b" := (infer! BoolSpec (a = b) (a <> b))
 
 Class BracketGet{A B C: Type}(a: A)(b: B)(c: C) := {}.
 Global Hint Mode BracketGet ! ! - - - - : typeclass_instances.
+#[warnings="-postfix-notation-not-level-1"]
 Notation "a [ i ]" := (infer! (BracketGet a i))
   (at level 8, i at level 99, left associativity, only parsing) : oo_scope.
 
 Class BracketSet{R1 R2 Key Value: Type}(r1: R1)(k: Key)(v: Value)(r2: R2) := {}.
 Global Hint Mode BracketSet ! - ! + ! ! + - : typeclass_instances.
+#[warnings="-postfix-notation-not-level-1"]
 Notation "a [ i := v ]" := (infer! (BracketSet a i v))
   (at level 8, i at level 99, left associativity, only parsing) : oo_scope.
 
 Class BracketUpdate{R1 R2 K V1 V2: Type}(r1: R1)(k: K)(f: V1 -> V2)(r2: R2) := {}.
 Global Hint Mode BracketUpdate ! - ! + + + ! + - : typeclass_instances.
+#[warnings="-postfix-notation-not-level-1"]
 Notation "a [ i ::= f ]" := (infer! (BracketUpdate a i f))
   (at level 8, i at level 99, left associativity, only parsing) : oo_scope.
 
@@ -84,9 +88,10 @@ Notation "[| x ; y ; .. ; z |]" :=
   (cons x (cons y .. (cons z nil) .. )) (format "[|  x ;  y ;  .. ;  z  |]") : oo_scope.
 
 (* since list_scope should not be opened when using oo_scope, we add ++ to oo_scope: *)
-Infix "++" := Coq.Init.Datatypes.app : oo_scope.
+Infix "++" := Corelib.Init.Datatypes.app : oo_scope.
 
 Goal True /\ True.
+Proof.
   split; [ |exact I]. (* space between [ and | is required *)
 Abort.
 
@@ -166,7 +171,7 @@ Notation "a =? b" := (Z.eqb a b) (only printing) : oo_scope.
 
 Section TestArith.
   (* Note: this one works by using the notation from nat_scope, which is open by default *)
-  Goal forall (x y z: nat), x * y * z = Nat.mul (Nat.mul x y) z. intros. srefl. Abort.
+  Goal forall (x y z: nat), x * y * z = Nat.mul (Nat.mul x y) z. Proof. intros. srefl. Abort.
 
   Local Open Scope bool_scope.
   Local Open Scope oo_scope.
@@ -183,17 +188,19 @@ Section TestArith.
       (m1 =? m2) && (n1 =? n2) && (z1 =? z2) && (b1 =? b2) = false.
   Abort.
 
-  Goal forall (m n: N), m * n = N.mul m n. intros. srefl. Abort.
+  Goal forall (m n: N), m * n = N.mul m n. Proof. intros. srefl. Abort.
 
-  Goal forall (x y: N), x * y = N.mul x y. intros. srefl. Abort.
+  Goal forall (x y: N), x * y = N.mul x y. Proof. intros. srefl. Abort.
 
-  Goal forall (x y z: nat), x * y * z = Nat.mul (Nat.mul x y) z. intros. srefl. Abort.
-  Goal forall (x y: N), x * y = N.mul x y. intros. srefl. Abort.
-  Goal forall (x y z: N), x * y * z = N.mul (N.mul x y) z. intros. srefl. Abort.
+  Goal forall (x y z: nat), x * y * z = Nat.mul (Nat.mul x y) z. Proof. intros. srefl. Abort.
+  Goal forall (x y: N), x * y = N.mul x y. Proof. intros. srefl. Abort.
+  Goal forall (x y z: N), x * y * z = N.mul (N.mul x y) z. Proof. intros. srefl. Abort.
   Goal forall (w x y z: N), w * (x * y) * z = N.mul (N.mul w (N.mul x y)) z.
+  Proof.
     intros. srefl.
   Abort.
   Goal forall (x: N), False.
+  Proof.
     intros.
     assert_fails (pose (1%nat * x)).
     epose (x * (_ : N)).
@@ -206,28 +213,31 @@ Section TestArith.
     epose (_ * x). (* doesn't infer the operator, but succeeds with (SuchThat ...) type *)
   Abort.
 
-  Goal forall (x y: Z), x * y = y * x. intros. apply Z.mul_comm. Abort.
-  Goal forall (x y z: Z), x * (y * z) = x * y * z. intros. apply Z.mul_assoc. Abort.
+  Goal forall (x y: Z), x * y = y * x. Proof. intros. apply Z.mul_comm. Abort.
+  Goal forall (x y z: Z), x * (y * z) = x * y * z. Proof. intros. apply Z.mul_assoc. Abort.
 
-  Goal nat * Z = prod nat Z. srefl. Abort.
-  Goal nat * Type = prod nat Type. srefl. Abort.
-  Goal Type * nat = prod Type nat. srefl. Abort.
-  Goal nat * Type * Set = prod (prod nat Type) Set. srefl. Abort.
+  Goal nat * Z = prod nat Z. Proof. srefl. Abort.
+  Goal nat * Type = prod nat Type. Proof. srefl. Abort.
+  Goal Type * nat = prod Type nat. Proof. srefl. Abort.
+  Goal nat * Type * Set = prod (prod nat Type) Set. Proof. srefl. Abort.
 
   Local Notation word := (bits 32).
   Context {mem: map.map word Byte.byte}.
 
-  Goal forall (x y: word), x * y = Zmod.mul x y. intros. srefl. Abort.
+  Goal forall (x y: word), x * y = Zmod.mul x y. Proof. intros. srefl. Abort.
   Goal forall (x y z: word), x * y * z = Zmod.mul (Zmod.mul x y) z.
+  Proof.
     intros. srefl.
   Abort.
 
   Goal forall (x y z: word), Some (x * y * z) <> None. Abort.
   Goal forall (x y z: word), Some (x + y * z - x) = Some (x + (y * z) - x).
+  Proof.
     intros. srefl.
   Abort.
 
   Goal forall (x y z: word) (a b: Z), False.
+  Proof.
     intros.
     epose (cons (x * y) nil).
     epose (Some (x * y - z)).
@@ -261,6 +271,7 @@ Global Hint Mode Getter ! ! + - : typeclass_instances.
 #[export]
 Instance BracketGetFromGetter{R Label E: Type}(r: R)(label: Label){g: Getter label R E}:
   @BracketGet R Label E r label (@get Label label R E g r) := {}.
+#[warnings="-postfix-notation-not-level-1"]
 Notation "r [ label ]" := (get label r)
   (at level 8, label at level 99, left associativity, only printing) : oo_scope.
 
@@ -283,6 +294,7 @@ Global Hint Mode Updater ! ! + - - - : typeclass_instances.
 #[export] Instance BracketUpdateFromUpdater{R1 R2 Label V1 V2: Type}
  (r1: R1)(label: Label)(f: V1 -> V2){u: @Updater Label label R1 R2 V1 V2}:
   @BracketUpdate R1 R2 Label V1 V2 r1 label f (@update Label label R1 R2 V1 V2 u f r1) := {}.
+#[warnings="-postfix-notation-not-level-1"]
 Notation "r [ label ::= f ]" := (update label f r)
   (at level 8, label at level 99, left associativity,
    format "r [ label  ::=  f ]", only printing) : oo_scope.
@@ -293,6 +305,7 @@ Require Coq.Program.Basics.
  (r1: R1)(label: Label)(v: V2){u: @Updater Label label R1 R2 V1 V2}:
   @BracketSet R1 R2 Label V2 r1 label v
               (@update Label label R1 R2 V1 V2 u (Basics.const v) r1) := {}.
+#[warnings="-postfix-notation-not-level-1"]
 Notation "r [ label := v ]" := (update label (Basics.const v) r)
   (at level 8, label at level 99, left associativity,
    format "r [ label  :=  v ]", only printing) : oo_scope.
@@ -404,6 +417,7 @@ Require Coq.Lists.List coqutil.Datatypes.List.
 
 #[export] Instance BracketGetInList{A: Type}{inh: inhabited A}(l: list A)(i: nat):
   @BracketGet (list A) nat A l i (List.nth i l default) := {}.
+#[warnings="-postfix-notation-not-level-1"]
 Notation "a [ i ]" := (List.nth i a default)
   (at level 8, i at level 99, left associativity, format "a [ i ]", only printing)
 : oo_scope.
@@ -411,6 +425,7 @@ Notation "a [ i ]" := (List.nth i a default)
 (* setting a single element in a list *)
 #[export] Instance BracketSetInList{A: Type}(l: list A)(i: nat)(x: A):
   @BracketSet (list A) (list A) nat A l i x (List.upd l i x) := {}.
+#[warnings="-postfix-notation-not-level-1"]
 Notation "l [ i := x ]" := (List.upd l i x)
   (at level 8, i at level 99, left associativity,
    format "l [ i  :=  x ]", only printing) : oo_scope.
@@ -418,6 +433,7 @@ Notation "l [ i := x ]" := (List.upd l i x)
 (* setting multiple elements in a list (disambiguation is type-based) *)
 #[export] Instance BracketSetListInList{A: Type}(l: list A)(i: nat)(xs: list A):
   @BracketSet (list A) (list A) nat (list A) l i xs (List.upds l i xs) := {}.
+#[warnings="-postfix-notation-not-level-1"]
 Notation "l [ i := xs ]" := (List.upds l i xs)
   (at level 8, i at level 99, left associativity,
    format "l [ i  :=  xs ]", only printing) : oo_scope.
@@ -427,12 +443,14 @@ Notation "l [ i := xs ]" := (List.upds l i xs)
 
 #[export] Instance BracketGetInMap{K V: Type}{M: map.map K V}(k: K)(m: M):
   @BracketGet (@map.rep K V M) K (option V) m k (@map.get K V M m k) := {}.
+#[warnings="-postfix-notation-not-level-1"]
 Notation "m [ k ]" := (map.get m k)
   (at level 8, k at level 99, left associativity, format "m [ k ]", only printing)
 : oo_scope.
 
 #[export] Instance BracketSetInMap{K V: Type}{M: map.map K V}(k: K)(v: V)(m: M):
   @BracketSet (@map.rep K V M) (@map.rep K V M) K V m k v (@map.put K V M m k v) := {}.
+#[warnings="-postfix-notation-not-level-1"]
 Notation "m [ k := v ]" := (map.put m k v)
   (at level 8, k at level 99, left associativity,
    format "m [ k  :=  v ]", only printing) : oo_scope.
@@ -470,9 +488,9 @@ Module TestDataAccess.
       (testFoo b)[fieldA := 2] = {| fieldA := 2; fieldB := eq_refl; fieldC := b |}.
   Proof. intros. reflexivity. Abort.
 
-  Goal forall b, (testFoo b)[fieldA] = 3. intros. reflexivity. Qed.
+  Goal forall b, (testFoo b)[fieldA] = 3. Proof. intros. reflexivity. Qed.
 
-  Goal forall b, (testFoo b)[fieldA := 3][fieldA] = 3. intros. reflexivity. Qed.
+  Goal forall b, (testFoo b)[fieldA := 3][fieldA] = 3. Proof. intros. reflexivity. Qed.
 
   (*
   Check _[S := 3].

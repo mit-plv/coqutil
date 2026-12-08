@@ -31,23 +31,23 @@ Module List.
     Lemma len_from: forall (l: list A) i,
         0 <= i <= len l ->
         len (from i l) = len l - i.
-    Proof. intros. unfold from. rewrite List.skipn_length. lia. Qed.
+    Proof. intros. unfold from. rewrite List.length_skipn. lia. Qed.
 
     Lemma len_upto: forall (l: list A) i,
         0 <= i <= len l ->
         len (upto i l) = i.
-    Proof. intros. unfold upto. rewrite List.firstn_length. lia. Qed.
+    Proof. intros. unfold upto. rewrite List.length_firstn. lia. Qed.
 
     Lemma len_set: forall (l: list A) i x,
         0 <= i < len l ->
         len (set l i x) = len l.
     Proof.
       intros. unfold set, upto, from.
-      rewrite 2List.app_length, List.skipn_length, List.firstn_length. cbn. lia.
+      rewrite 2List.length_app, List.length_skipn, List.length_firstn. cbn. lia.
     Qed.
 
     Lemma len_app: forall (l1 l2: list A), len (l1 ++ l2) = len l1 + len l2.
-    Proof. intros. rewrite List.app_length. lia. Qed.
+    Proof. intros. rewrite List.length_app. lia. Qed.
 
     Lemma len_nil: len (@nil A) = 0.
     Proof. intros. reflexivity. Qed.
@@ -86,23 +86,28 @@ Module List.
     Notation "'len' l" := (Z.of_nat (List.length l))
       (at level 10, only printing) : zlist_scope.
 
+    #[warnings="-postfix-notation-not-level-1"]
     Notation "a [ i ]" := (List.get a i)
       (at level 8, i at level 99, left associativity, format "a [ i ]") : zlist_scope.
 
+    #[warnings="-postfix-notation-not-level-1"]
     Notation "l [ i := x ]" := (List.set l i x)
       (at level 8, i at level 99, left associativity,
        format "l [ i  :=  x ]") : zlist_scope.
 
+    #[warnings="-postfix-notation-not-level-1"]
     Notation "a [: i ]" := (List.upto i a)
       (at level 8, i at level 99, left associativity, format "a [: i ]")
     : zlist_scope.
 
+    #[warnings="-postfix-notation-not-level-1"]
     Notation "a [ i :]" := (List.from i a)
       (at level 8, i at level 99, left associativity, format "a [ i :]")
     : zlist_scope.
 
     (* Note: i needs to be at level <= 99 to avoid conflict with type annotation, and all
        other notations starting with `_ [ _` must therefore also put i at that same level. *)
+    #[warnings="-postfix-notation-not-level-1"]
     Notation "a [ i : j ]" := (List.from i (List.upto j a))
       (at level 8, i at level 99, left associativity, format "a [ i  :  j ]")
     : zlist_scope.

@@ -33,8 +33,9 @@ Ltac constr_string_qualname_of_constr_reference_cps := ltac2:( ref tac |-
 
 Local Open Scope string_scope.
 Local Set Default Proof Mode "Classic".
-Import Coq.Strings.String. Local Open Scope string_scope.
+Import Stdlib.Strings.String. Local Open Scope string_scope.
 Goal True.
+Proof.
   constr_string_basename_of_constr_reference_cps nat ltac:(fun x => pose x).
   constr_string_qualname_of_constr_reference_cps nat ltac:(fun x => pose x).
 Abort.

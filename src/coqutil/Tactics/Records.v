@@ -94,6 +94,7 @@ Definition TestIsntAGetter(p: nat * nat) :=
 Axiom alsoNotAGetter: nat.
 Record test_fun_wrapper{A B: Type} := { get_wrapped_fun: A -> B }.
 Goal @test_fun_wrapper nat nat -> False.
+Proof.
   assert_succeeds (is_getter TestIsAGetter).
   assert_fails (is_getter @fst). (* not applied enough to be a getter *)
   assert_succeeds (is_getter (@fst nat nat)).

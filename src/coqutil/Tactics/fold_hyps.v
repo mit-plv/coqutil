@@ -64,6 +64,7 @@ Ltac2 fold_hyps_upwards_cont(f: 'a -> ident -> constr -> ('a -> unit) -> unit)(s
     start (Control.hyps ()) k).
 
 Goal forall a b c: nat, a = a -> b = b -> c = c -> True.
+Proof.
   intros.
 
   let r := fold_hyps_downwards

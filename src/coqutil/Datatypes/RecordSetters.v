@@ -92,10 +92,12 @@ Module DoubleBraceUpdate.
      at level 8 require that level 8 is left associative, and if we say
      nothing here, it seems to default to right associativity, even though
      Print Grammar constr prints LEFTA (https://github.com/coq/coq/issues/17103). *)
+  #[warnings="-postfix-notation-not-level-1"]
   Notation "x {{ u }}" := (apply_update u x)
      (at level 8, left associativity, u custom field_update at level 1,
       format "x {{ '[hv ' u ']' }}") : double_brace_record_update.
 
+  #[warnings="-postfix-notation-not-level-1"]
   Notation "x {{ u ; .. ; v ; w }}" :=
      (apply_update w (apply_update v .. (apply_update u x) .. ))
      (at level 8, left associativity, u custom field_update at level 1,
@@ -120,7 +122,7 @@ Module OCamlLikeNotations.
 End OCamlLikeNotations.
 
 Require Coq.Program.Basics.
-Notation compose := Coq.Program.Basics.compose. (* selective import *)
+Notation compose := Corelib.Program.Basics.compose. (* selective import *)
 
 Module UpdaterNotations.
   Declare Scope updater.
@@ -145,6 +147,7 @@ Module TriangleBracketNotations.
 
   (* Note: coq-record-update uses level 12, but I prefer level 8:
       https://github.com/tchajed/coq-record-update/issues/14 *)
+  #[warnings="-postfix-notation-not-level-1"]
   Notation "x <| u |>" := (apply_update u x)
      (at level 8, u custom field_update at level 1, left associativity, format "x <| u |>")
      : record_set.
@@ -667,6 +670,7 @@ Module RecordSetterTests.
     Import UpdaterNotations.
 
     Goal True.
+    Proof.
       pose (fun b => {! fieldC := false } (testFoo b)).
       pose (fun b => {! fieldC := false; fieldC := true } (testFoo b)).
       pose (fun b => {! fieldC := false; fieldC := true; fieldA ::= Nat.add 2 } (testFoo b)).
@@ -690,7 +694,7 @@ Module RecordSetterTests.
   Section TriangleBracketNotationsTest.
     Import TriangleBracketNotations.
 
-    Goal forall b, fieldA (testFoo b)<|fieldA := 3|> = 3. intros. reflexivity. Qed.
+    Goal forall b, fieldA (testFoo b)<|fieldA := 3|> = 3. Proof. intros. reflexivity. Qed.
 
     (*
     Check _<|S := 3|>.

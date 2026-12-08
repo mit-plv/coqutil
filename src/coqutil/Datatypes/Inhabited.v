@@ -7,16 +7,16 @@ Global Hint Extern 1 (inhabited _) =>
   : typeclass_instances.
 
 Module InhabitedTests.
-  Goal inhabited nat. typeclasses eauto. Abort.
-  Goal inhabited (list nat). typeclasses eauto. Abort.
-  Goal forall A, inhabited (option A). typeclasses eauto. Abort.
+  Goal inhabited nat. Proof. typeclasses eauto. Abort.
+  Goal inhabited (list nat). Proof. typeclasses eauto. Abort.
+  Goal forall A, inhabited (option A). Proof. typeclasses eauto. Abort.
 
   Inductive test_foo: Type :=
   | C1(x: False)
   | C2
   | C3(x: False).
 
-  Goal inhabited test_foo. typeclasses eauto. Abort.
+  Goal inhabited test_foo. Proof. typeclasses eauto. Abort.
 End InhabitedTests.
 
 (* TODO move code below to specific files *)

@@ -24,8 +24,9 @@ Notation "&& [ , x ; y ; .. ; z ]" :=  (
     named_list_cps ys ltac:(fun nxs => exact nxs))
   end) (only parsing) : list_scope.
 
-Local Open Scope string_scope. Local Open Scope list_scope. Import Coq.Lists.List.ListNotations.
+Local Open Scope string_scope. Local Open Scope list_scope. Import Stdlib.Lists.List.ListNotations.
 Goal True.
+Proof.
   pose (&&,nat).
   pose (&&[, ] : list (_*nat)).
   pose (&&[, unit ]).

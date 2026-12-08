@@ -38,6 +38,7 @@ Tactic Notation "with_unprimed_fresh" ident(i) tactic0(k) :=
   _with_unprimed_fresh i k.
 
 Goal True.
+Proof.
   assert_succeeds (idtac; ident_starts_with __a __ab).
   assert_succeeds (idtac; ident_starts_with x123 x123).
   assert_fails (idtac; ident_starts_with __ax __ab).
@@ -46,12 +47,14 @@ Goal True.
 Abort.
 
 Goal forall (foo baz foobar: nat), True.
+Proof.
   intros.
   pose (ltac:(exact_append_ident foo bar)).
   assert_fails (idtac; pose (ltac:(exact_append_ident foo baz))).
 Abort.
 
 Goal forall (a b c d: nat), True.
+Proof.
   intros.
   assert_succeeds (idtac; ident_is_above b c).
   assert_fails (idtac; ident_is_above c b).

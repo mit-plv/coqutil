@@ -64,9 +64,11 @@ Module Export RecordSetNotations1.
   Open Scope rs.
   (* Note: coq-record-update uses level 12, but I prefer level 8:
       https://github.com/tchajed/coq-record-update/issues/14 *)
+  #[warnings="-postfix-notation-not-level-1"]
   Notation "x <| proj ::= f |>" := (set proj f x)
      (at level 8, f at level 99, left associativity, format "x <| proj  ::=  f |>")
      : record_set.
+  #[warnings="-postfix-notation-not-level-1"]
   Notation "x <| proj := v |>" := (set proj (const v) x)
      (at level 8, v at level 99, left associativity, format "x <| proj  :=  v |>")
      : record_set.
@@ -517,7 +519,7 @@ Module RecordSetterTests.
   Example testFoo(b: bool): foo nat 2 :=
     {| fieldA := 3; fieldB := eq_refl; fieldC := b |}.
 
-  Goal forall b, fieldA (testFoo b)<|fieldA := 3|> = 3. intros. reflexivity. Qed.
+  Goal forall b, fieldA (testFoo b)<|fieldA := 3|> = 3. Proof. intros. reflexivity. Qed.
 
   Goal forall b,
       { testFoo b with fieldC := true; fieldC := false; fieldA ::= Nat.add 2 } =
@@ -528,6 +530,7 @@ Module RecordSetterTests.
   Qed.
 
   Goal True.
+  Proof.
     pose (fun b => {! fieldC := false } (testFoo b)).
     pose (fun b => {! fieldC := false; fieldC := true } (testFoo b)).
     pose (fun b => {! fieldC := false; fieldC := true; fieldA ::= Nat.add 2 } (testFoo b)).

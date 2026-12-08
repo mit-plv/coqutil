@@ -8,5 +8,6 @@ Local Instance string_strict_order: @SortedList.parameters.strict_order _ String
 Definition Build_parameters T := SortedList.parameters.Build_parameters String.string T String.ltb.
 Definition map T := SortedList.map (Build_parameters T) string_strict_order.
 Definition ok T : @Interface.map.ok String.string T (map T).
+Proof.
   pose proof @SortedList.map_ok (Build_parameters T) as H; eapply H.
 Qed.
