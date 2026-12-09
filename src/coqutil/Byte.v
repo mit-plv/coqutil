@@ -4,7 +4,7 @@ From coqutil Require Import Z.PushPullMod.
 
 Local Open Scope Z_scope.
 
-Notation byte := (Coq.Init.Byte.byte: Type). (* to avoid that some universes are forced to "Set" *)
+Notation byte := Coq.Init.Byte.byte.
 
 Module byte.
   Definition unsigned(b: byte): Z := Z.of_N (Byte.to_N b).
